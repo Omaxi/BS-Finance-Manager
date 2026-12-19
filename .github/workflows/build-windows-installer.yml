@@ -42,6 +42,10 @@ jobs:
           if (!(Test-Path $target)) { throw "Expected local service file not found: $target" }
           Copy-Item -LiteralPath 'patches/desktop/local-service.cjs' -Destination $target -Force
           Write-Host 'Applied Windows path normalization fix to local static asset server.'
+          $control = Join-Path $env:APP_ROOT 'desktop/service-control.cjs'
+          if (!(Test-Path $control)) { throw "Expected service control file not found: $control" }
+          Copy-Item -LiteralPath 'patches/desktop/service-control.cjs' -Destination $control -Force
+          Write-Host 'Applied duplicate-service startup fix.'
 
       - name: Install dependencies
         shell: pwsh
