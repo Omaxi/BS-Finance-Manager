@@ -1,0 +1,58 @@
+name: Build Windows Desktop Installer
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'BS-Finance-Manager-SQLite-Source.zip'
+      - '.github/workflows/build-windows-installer.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: ''
+
+      - name: Extract application source
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'BS-Finance-Manager-SQLite-Source.zip')) {
+            throw 'Source ZIP was not found in the repository root.'
+          }
+          Expand-Archive -LiteralPath 'BS-Finance-Manager-SQLite-Source.zip' -DestinationPath 'source' -Force
+          $package = Get-ChildItem -Path 'source' -Filter 'package.json' -Recurse | Select-Object -First 1
+          if (!$package) { throw 'No package.json was found in the source ZIP. Cannot build the installer.' }
+          $appRoot = $package.Directory.FullName
+          Write-Host "Application source: $appRoot"
+          "APP_ROOT=$appRoot" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          Set-Location $env:APP_ROOT
+          npm install
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          Set-Location $env:APP_ROOT
+          npx electron-builder --win nsis
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: BS-Finance-manager-Windows-Installer
+          path: |
+            ${{ env.APP_ROOT }}/dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
