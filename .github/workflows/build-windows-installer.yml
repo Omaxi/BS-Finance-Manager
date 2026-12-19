@@ -35,6 +35,14 @@ jobs:
           Get-ChildItem -Path $appRoot -Force | Format-Table Name,Mode,Length
           Get-Content (Join-Path $appRoot 'package.json')
 
+      - name: Apply Windows static asset loading fix
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:APP_ROOT 'desktop/local-service.cjs'
+          if (!(Test-Path $target)) { throw "Expected local service file not found: $target" }
+          Copy-Item -LiteralPath 'patches/desktop/local-service.cjs' -Destination $target -Force
+          Write-Host 'Applied Windows path normalization fix to local static asset server.'
+
       - name: Install dependencies
         shell: pwsh
         run: |
