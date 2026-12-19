@@ -53,6 +53,6 @@ jobs:
         with:
           name: BS-Finance-manager-Windows-Installer
           path: |
-            ${{ env.APP_ROOT }}/dist/*.exe
+            ${{ env.APP_ROOT }}/release/*.exe
           if-no-files-found: error
           retention-days: 14
