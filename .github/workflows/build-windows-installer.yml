@@ -26,21 +26,39 @@ jobs:
       - name: Extract application source
         shell: pwsh
         run: |
-          if (!(Test-Path 'BS-Finance-Manager-SQLite-Source.zip')) {
-            throw 'Source ZIP was not found in the repository root.'
-          }
           Expand-Archive -LiteralPath 'BS-Finance-Manager-SQLite-Source.zip' -DestinationPath 'source' -Force
           $package = Get-ChildItem -Path 'source' -Filter 'package.json' -Recurse | Select-Object -First 1
-          if (!$package) { throw 'No package.json was found in the source ZIP. Cannot build the installer.' }
+          if (!$package) { throw 'No package.json was found in the source ZIP.' }
           $appRoot = $package.Directory.FullName
           Write-Host "Application source: $appRoot"
           "APP_ROOT=$appRoot" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Get-ChildItem -Path $appRoot -Force | Format-Table Name,Mode,Length
+          Get-Content (Join-Path $appRoot 'package.json')
 
       - name: Install dependencies
         shell: pwsh
         run: |
           Set-Location $env:APP_ROOT
           npm install
+
+      - name: Inspect packaged frontend resources
+        shell: pwsh
+        run: |
+          Set-Location $env:APP_ROOT
+          Write-Host '--- HTML files ---'
+          Get-ChildItem -Recurse -File -Include *.html | Select-Object -ExpandProperty FullName
+          Write-Host '--- CSS files ---'
+          Get-ChildItem -Recurse -File -Include *.css | Select-Object -ExpandProperty FullName
+          Write-Host '--- Electron entry files ---'
+          Get-ChildItem -Recurse -File -Include *main*.js,*main*.cjs,*preload*.js,*preload*.cjs | Select-Object -ExpandProperty FullName
+
+      - name: Upload extracted source for repair inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: BS-Finance-Manager-Extracted-Source
+          path: ${{ env.APP_ROOT }}/
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Build Windows installer
         shell: pwsh
@@ -52,8 +70,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: BS-Finance-manager-Windows-Installer
-          path: |
-            ${{ env.APP_ROOT }}/release/*.exe
+          path: ${{ env.APP_ROOT }}/release/*.exe
           if-no-files-found: error
           retention-days: 14
 
