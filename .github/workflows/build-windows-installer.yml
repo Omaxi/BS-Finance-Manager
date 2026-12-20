@@ -60,7 +60,6 @@ jobs:
           Write-Host 'Generated and verified a 256x256 Windows icon from the supplied Black Stone logo.'
           Set-Location $env:APP_ROOT
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-branding.cjs')
-          node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-logo-one.cjs')
           python -c "from PIL import Image; im=Image.open('desktop/LOGO_BS_ICO.ico'); sizes=im.ico.sizes(); print('Packaged ICO frames:',sorted(sizes)); assert (256,256) in sizes, 'Packaged Windows ICO is missing its 256x256 frame'"
           if ($LASTEXITCODE -ne 0) { throw 'Packaged Windows icon failed the 256x256 validation.' }
           if (!(Test-Path 'desktop/tray.png')) { throw 'Tray logo missing from packaged desktop files.' }
@@ -73,6 +72,7 @@ jobs:
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-report-print-layout.cjs')
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/fix-report-print-metadata.cjs')
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-profit-loss-colors-icon-actions.cjs')
+          node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-logo-one.cjs')
           foreach ($file in @('desktop/main.cjs','desktop/print-preload.cjs','js/views/documents.js','js/views/accounting.js','js/views/projects.js','desktop/print-preload.cjs')) { node --check $file; if ($LASTEXITCODE -ne 0) { throw "JavaScript syntax check failed: $file" } }
           if (Select-String -Path 'js/views/documents.js' -Pattern 'Please allow pop-ups to view and print documents' -Quiet) { throw 'Old popup-based invoice/bill printing remains.' }
           if (!(Select-String -Path 'js/auth.js' -Pattern 'Forgot password\\?' -Quiet)) { throw 'Forgot password control is missing from the sign-in screen.' }
