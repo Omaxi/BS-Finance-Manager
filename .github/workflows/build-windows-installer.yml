@@ -1,5 +1,5 @@
 name: Build Windows Desktop Installer
-# Release 1.1.13 applies the selected BS-Finance logo and .bsfm backup file icon.
+# Release 1.1.14 applies the selected BS-Finance logo and .bsfm backup file icon.
 
 on:
   workflow_dispatch:
@@ -73,6 +73,7 @@ jobs:
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/fix-report-print-metadata.cjs')
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-profit-loss-colors-icon-actions.cjs')
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-logo-one.cjs')
+          node (Join-Path $env:GITHUB_WORKSPACE 'patches/fix-project-budget-integer.cjs')
           foreach ($file in @('desktop/main.cjs','desktop/print-preload.cjs','js/views/documents.js','js/views/accounting.js','js/views/projects.js','desktop/print-preload.cjs')) { node --check $file; if ($LASTEXITCODE -ne 0) { throw "JavaScript syntax check failed: $file" } }
           if (Select-String -Path 'js/views/documents.js' -Pattern 'Please allow pop-ups to view and print documents' -Quiet) { throw 'Old popup-based invoice/bill printing remains.' }
           if (!(Select-String -Path 'js/auth.js' -Pattern 'Forgot password\\?' -Quiet)) { throw 'Forgot password control is missing from the sign-in screen.' }
@@ -97,7 +98,7 @@ jobs:
           Write-Host '--- Electron entry files ---'
           Get-ChildItem -Recurse -File -Include *main*.js,*main*.cjs,*preload*.js,*preload*.cjs | Select-Object -ExpandProperty FullName
           $pkg = Get-Content (Join-Path $env:APP_ROOT 'package.json') -Raw | ConvertFrom-Json
-          if ($pkg.version -ne '1.1.13') { throw 'Unexpected application version.' }
+          if ($pkg.version -ne '1.1.14') { throw 'Unexpected application version.' }
           if (!($pkg.build.fileAssociations | Where-Object { $_.ext -eq 'bsfm' -and $_.icon -eq 'assets/LOGO_BS_ICO.ico' })) { throw 'Encrypted backup file icon association is not configured.' }
           if ($pkg.build.win.icon -ne 'desktop/LOGO_BS_ICO.ico') { throw 'Windows installer icon is not configured.' }
           foreach ($asset in @('desktop/tray.png','desktop/LOGO_BS_ICO.ico','assets/LOGO_BS_PNG.png')) { if (!(Test-Path (Join-Path $env:APP_ROOT $asset))) { throw "Required brand asset missing: $asset" } }
@@ -128,7 +129,7 @@ jobs:
       - name: Publish direct Windows installer download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.13
-          name: BS Finance Manager 1.1.13
+          tag_name: v1.1.14
+          name: BS Finance Manager 1.1.14
           files: ${{ env.APP_ROOT }}/release/*.exe
           generate_release_notes: true
