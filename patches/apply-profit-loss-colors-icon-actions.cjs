@@ -17,9 +17,9 @@ edit('index.html',s=>{
  for(const [a,b] of replacements){if(!s.includes(a))throw new Error('Topbar action not found: '+a);s=s.replace(a,b);}
  s=s.replace('<span>Save backup</span>','').replace('<span>Switch company</span>','').replace('<span>Sign out</span>','');
  // Ensure the theme control joins the same icon-only header action group.
- s=s.replace(/<button\\b(?=[^>]*(?:id|class|title|aria-label)=["'][^"']*(?:theme|dark|light)[^"']*["'])[^>]*>/gi, tag => {
+ s=s.replace(/<button\b(?=[^>]*(?:id|class|title|aria-label)=["'][^"']*(?:theme|dark|light)[^"']*["'])[^>]*>/gi, tag => {
    if(/class=["'][^"']*topbar-action/.test(tag)) return tag;
-   return tag.replace(/class=["']([^"']*)["']/, 'class="$1 topbar-action"').replace(/^(<button\\b)(?![^>]*class=)/i, '$1 class="topbar-action"');
+   return tag.replace(/class=["']([^"']*)["']/, 'class="$1 topbar-action"').replace(/^(<button\b)(?![^>]*class=)/i, '$1 class="topbar-action"');
  });
  return s;
 });
