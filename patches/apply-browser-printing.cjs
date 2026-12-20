@@ -1,7 +1,21 @@
 'use strict';
 const fs=require('fs'),path=require('path');
 function edit(file,fn){const a=fs.readFileSync(file,'utf8'),b=fn(a);if(a===b)throw Error('No patch applied: '+file);fs.writeFileSync(file,b,'utf8');}
-fs.writeFileSync('desktop/print-preload.cjs',"'use strict';\nconst {contextBridge,ipcRenderer}=require('electron');\ncontextBridge.exposeInMainWorld('BSFMDesktopPrint',{openDocument:(html,title)=>ipcRenderer.invoke('bsfm:open-print-document',{html,title,autoPrint:false}),printCurrentPage:title=>ipcRenderer.invoke('bsfm:open-print-document',{html:'<!doctype html>'+document.documentElement.outerHTML,title:title||document.title||'Finance report',autoPrint:true})});\n",'utf8');
+fs.writeFileSync('desktop/print-preload.cjs',`'use strict';
+const {contextBridge,ipcRenderer}=require('electron');
+function printableHtml(title,selector){
+ const source=document.querySelector(selector||'.report-print-area');
+ if(!source)throw new Error('The report content could not be found for printing.');
+ const styles=[];
+ document.querySelectorAll('style').forEach(node=>styles.push(node.textContent||''));
+ Array.from(document.styleSheets).forEach(sheet=>{try{styles.push(Array.from(sheet.cssRules).map(rule=>rule.cssText).join('\\n'));}catch(_){if(sheet.href)styles.push('@import url("'+sheet.href+'");');}});
+ const content=source.cloneNode(true);
+ content.querySelectorAll('.project-detail-toolbar,.report-print-action,.document-row-actions,.actions,button').forEach(node=>node.remove());
+ const safeTitle=String(title||document.title||'Finance report').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+'</title><style>'+styles.join('\\n')+'\\n@page{size:A4 landscape;margin:12mm}html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important;color:#202334!important}body{margin:0!important;padding:0!important}.bsfm-print-document{display:block!important;width:100%!important;max-width:none!important;height:auto!important;overflow:visible!important;padding:0!important;margin:0!important}.bsfm-print-document h1{font:700 20px Arial,sans-serif;margin:0 0 16px;color:#202334}.bsfm-print-document .data-panel{box-shadow:none!important;overflow:visible!important;border:0!important;padding:0!important}.bsfm-print-document .table-wrap{overflow:visible!important}.bsfm-print-document table{width:100%!important;border-collapse:collapse!important}.bsfm-print-document th,.bsfm-print-document td{font-size:10px!important;padding:7px 6px!important;white-space:normal!important}.bsfm-print-document tr{break-inside:avoid!important;page-break-inside:avoid!important}@media print{.bsfm-print-document{break-inside:auto!important}.bsfm-print-document .report-kpi,.bsfm-print-document .report-financial-section{break-inside:avoid!important;box-shadow:none!important}}</style></head><body><main class="bsfm-print-document"><h1>'+safeTitle+'</h1>'+content.outerHTML+'</main></body></html>';
+}
+contextBridge.exposeInMainWorld('BSFMDesktopPrint',{openDocument:(html,title)=>ipcRenderer.invoke('bsfm:open-print-document',{html,title,autoPrint:false}),printCurrentPage:(title,selector)=>ipcRenderer.invoke('bsfm:open-print-document',{html:printableHtml(title,selector),title:title||document.title||'Finance report',autoPrint:true})});
+`,'utf8');
 edit('desktop/main.cjs',s=>{
  s=s.replace("const { app, BrowserWindow, Tray, Menu, shell, dialog } = require('electron');","const { app, BrowserWindow, Tray, Menu, shell, dialog, ipcMain } = require('electron');\nconst fs=require('fs');\nconst os=require('os');\nconst {spawn}=require('child_process');\nconst {pathToFileURL}=require('url');");
  const block=[
@@ -41,15 +55,20 @@ edit('js/views/documents.js',s=>{
  s=s.replace('    win.document.close();',"    if(window.BSFMDesktopPrint)window.BSFMDesktopPrint.openDocument(printHtml,doc.reference+' - '+title).catch(function(e){toast(e.message||'Could not open printing browser.','error');});else toast('Desktop printing is unavailable. Please restart Finance Manager.','error');");
  if(s.includes('win.document.write')||s.includes('Please allow pop-ups to view and print documents.'))throw Error('Old invoice/bill popup path remains.');return s;
 });
+edit('js/views/documents.js',s=>{
+ const a="onClick:function(){window.print();}},'Print Report'";
+ const b="onClick:function(){if(window.BSFMDesktopPrint)window.BSFMDesktopPrint.printCurrentPage(isInvoice?'Sales Invoices':'Supplier Bills','.report-print-area').catch(function(e){toast(e.message||'Could not open printing browser.','error');});else toast('Desktop printing is unavailable. Please restart Finance Manager.','error');}},'Print Report'";
+ if(!s.includes(a))throw Error('Invoice/bill report print anchor missing.');return s.replace(a,b);
+});
 edit('js/views/accounting.js',s=>{
  const a="window.print();}},'Print Report'";
- const b="if(window.BSFMDesktopPrint)window.BSFMDesktopPrint.printCurrentPage(document.title||'Finance report').catch(function(e){toast(e.message||'Could not open printing browser.','error');});else toast('Desktop printing is unavailable. Please restart Finance Manager.','error');}},'Print Report'";
+ const b="if(window.BSFMDesktopPrint)window.BSFMDesktopPrint.printCurrentPage(document.title||'Finance report','.report-print-area').catch(function(e){toast(e.message||'Could not open printing browser.','error');});else toast('Desktop printing is unavailable. Please restart Finance Manager.','error');}},'Print Report'";
  if(!s.includes(a))throw Error('Report print anchor missing.');return s.replace(a,b);
 });
 edit('js/views/projects.js',s=>{
  const a="window.print();}},'Print Cost Report'";
- const b="if(window.BSFMDesktopPrint)window.BSFMDesktopPrint.printCurrentPage(project.name+' Cost Report').catch(function(e){toast(e.message||'Could not open printing browser.','error');});else toast('Desktop printing is unavailable. Please restart Finance Manager.','error');}},'Print Cost Report'";
+ const b="if(window.BSFMDesktopPrint)window.BSFMDesktopPrint.printCurrentPage(project.name+' Cost Report','.project-detail-page').catch(function(e){toast(e.message||'Could not open printing browser.','error');});else toast('Desktop printing is unavailable. Please restart Finance Manager.','error');}},'Print Cost Report'";
  if(!s.includes(a))throw Error('Project print anchor missing.');return s.replace(a,b);
 });
-const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));pkg.version='1.1.6';fs.writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\n','utf8');
+const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));pkg.version='1.1.7';fs.writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\n','utf8');
 console.log('Added first-use browser choice and external browser printing.');
