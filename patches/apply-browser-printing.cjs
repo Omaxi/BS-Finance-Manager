@@ -23,7 +23,7 @@ edit('desktop/main.cjs',s=>{
 " if(!p||typeof p.html!=='string'||p.html.length>20971520)throw Error('Printable document is empty or too large.');",
 " const selected=await choosePrintingBrowser(false),dir=path.join(app.getPath('userData'),'printouts');fs.mkdirSync(dir,{recursive:true});",
 " const name=String(p.title||'Black-Stone-document').replace(/[^a-z0-9_-]+/gi,'-').slice(0,70)||'document',file=path.join(dir,name+'-'+Date.now()+'.html');let html=p.html;",
-" if(p.autoPrint){const script='<script>window.addEventListener(\"load\",function(){setTimeout(function(){window.print();},700);});<\\\\/script>';html=/<\\\\/body>/i.test(html)?html.replace(/<\\\\/body>/i,script+'</body>'):html+script;}",
+" if(p.autoPrint){const script='<script>window.addEventListener(\"load\",function(){setTimeout(function(){window.print();},700);});</script>';html=html.includes('</body>')?html.replace('</body>',script+'</body>'):html+script;",
 " fs.writeFileSync(file,html,'utf8');const url=pathToFileURL(file).href,args=selected.browser==='firefox'?['-new-window',url]:['--new-window',url];",
 " const child=spawn(selected.executable,args,{detached:true,stdio:'ignore',windowsHide:true});child.on('error',e=>console.error('Could not open printing browser:',e));child.unref();return{ok:true,browser:selected.browser};",
 "}",
