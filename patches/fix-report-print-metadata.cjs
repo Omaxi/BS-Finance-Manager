@@ -40,5 +40,5 @@ contextBridge.exposeInMainWorld('BSFMDesktopPrint',{openDocument:(html,title)=>i
 fs.writeFileSync(file,source,'utf8');
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
 pkg.version='1.1.9';
-fs.writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\\n','utf8');
+fs.writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\n','utf8');
 console.log('Updated shared report printing: visible report title, active From/To filters and print timestamp.');
