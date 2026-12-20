@@ -53,6 +53,6 @@ edit('package.json', source => {
   pkg.build.win.icon = 'assets/LOGO_BS_ICO.ico';
   pkg.build.files = pkg.build.files || [];
   if (!pkg.build.files.includes('assets/**/*')) pkg.build.files.push('assets/**/*');
-  return JSON.stringify(pkg, null, 2) + '\\n';
+  return JSON.stringify(pkg, null, 2);
 });
 console.log('Applied Black Stone logo to app header, window, tray and Windows installer metadata.');
