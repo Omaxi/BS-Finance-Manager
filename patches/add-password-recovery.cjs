@@ -62,4 +62,5 @@ const exportAnchor = "verifyMaster: verifyMaster, setupFirst: setupFirst, addUse
 if (!source.includes(exportAnchor)) throw new Error('Auth API export anchor not found.');
 source = source.replace(exportAnchor, "verifyMaster: verifyMaster, setupFirst: setupFirst, addUser: addUser, removeUser: removeUser, resetUserPassword: resetUserPassword,");
 fs.writeFileSync(file, source, 'utf8');
-if (!source.includes("text: 'Forgot password?'")) throw new Error('Visible password recovery control was not inserted.');\nfs.writeFileSync(file, source, 'utf8');\nconsole.log('Added and verified visible secure administrator-authorised password recovery UI and API.');
+if (!source.includes("text: 'Forgot password?'")) throw new Error('Visible password recovery control was not inserted.');
+console.log('Added and verified visible secure administrator-authorised password recovery UI and API.');
