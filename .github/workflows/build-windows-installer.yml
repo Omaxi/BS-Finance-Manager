@@ -54,7 +54,7 @@ jobs:
           Copy-Item -LiteralPath 'assets/LOGO_BS_ICO.ico' -Destination (Join-Path $assets 'LOGO_BS_ICO.ico') -Force
           Set-Location $env:APP_ROOT
           python -m pip install --quiet Pillow
-          python -c "from PIL import Image,ImageOps; src=Image.open('assets/LOGO_BS_PNG.png').convert('RGBA'); canvas=Image.new('RGBA',(256,256),(0,0,0,0)); thumb=ImageOps.contain(src,(224,224),method=Image.Resampling.LANCZOS); canvas.alpha_composite(thumb,((256-thumb.width)//2,(256-thumb.height)//2)); canvas.save('assets/LOGO_BS_ICO.ico',format='ICO',sizes=[(256,256)]); check=Image.open('assets/LOGO_BS_ICO.ico'); print('Generated ICO sizes:',sorted(check.ico.sizes())); assert (256,256) in check.ico.sizes(), 'Generated ICO does not contain a 256x256 frame'"
+          python -c "from PIL import Image,ImageOps; src=Image.open('assets/LOGO_BS_ICO.ico').convert('RGBA'); canvas=Image.new('RGBA',(256,256),(0,0,0,0)); thumb=ImageOps.contain(src,(224,224),method=Image.Resampling.LANCZOS); canvas.alpha_composite(thumb,((256-thumb.width)//2,(256-thumb.height)//2)); canvas.save('assets/LOGO_BS_PNG.png',format='PNG'); canvas.save('assets/LOGO_BS_ICO.ico',format='ICO',sizes=[(256,256)]); check=Image.open('assets/LOGO_BS_ICO.ico'); print('Generated ICO sizes:',sorted(check.ico.sizes())); assert (256,256) in check.ico.sizes(), 'Generated ICO does not contain a 256x256 frame'"
           if ($LASTEXITCODE -ne 0) { throw 'Could not generate a valid 256x256 Windows icon from the supplied logo.' }
           Write-Host 'Generated and verified a 256x256 Windows icon from the supplied Black Stone logo.'
           Set-Location $env:APP_ROOT
