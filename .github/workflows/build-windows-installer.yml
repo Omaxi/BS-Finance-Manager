@@ -1,5 +1,5 @@
 name: Build Windows Desktop Installer
-# Release 1.1.11 adds colored Profit & Loss subtotal bands and icon-only header actions.
+# Release 1.1.12 adds colored Profit & Loss subtotal bands and icon-only header actions.
 
 on:
   workflow_dispatch:
@@ -96,7 +96,7 @@ jobs:
           Write-Host '--- Electron entry files ---'
           Get-ChildItem -Recurse -File -Include *main*.js,*main*.cjs,*preload*.js,*preload*.cjs | Select-Object -ExpandProperty FullName
           $pkg = Get-Content (Join-Path $env:APP_ROOT 'package.json') -Raw | ConvertFrom-Json
-          if ($pkg.version -ne '1.1.11') { throw 'Unexpected application version.' }
+          if ($pkg.version -ne '1.1.12') { throw 'Unexpected application version.' }
           if ($pkg.build.win.icon -ne 'desktop/LOGO_BS_ICO.ico') { throw 'Windows installer icon is not configured.' }
           foreach ($asset in @('desktop/tray.png','desktop/LOGO_BS_ICO.ico','assets/LOGO_BS_PNG.png')) { if (!(Test-Path (Join-Path $env:APP_ROOT $asset))) { throw "Required brand asset missing: $asset" } }
           Write-Host 'Verified logo files and Windows installer icon before packaging.'
@@ -126,7 +126,7 @@ jobs:
       - name: Publish direct Windows installer download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.11
-          name: BS Finance Manager 1.1.11
+          tag_name: v1.1.12
+          name: BS Finance Manager 1.1.12
           files: ${{ env.APP_ROOT }}/release/*.exe
           generate_release_notes: true
