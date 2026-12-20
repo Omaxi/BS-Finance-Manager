@@ -48,6 +48,20 @@ edit('desktop/main.cjs', source => {
   );
   return source;
 });
+edit('desktop/local-service.cjs', source => {
+  const old = "const publicFile = relative === 'index.html' || relative.startsWith('js/') || relative.startsWith('css/');";
+  const next = "const publicFile = relative === 'index.html' || relative.startsWith('js/') || relative.startsWith('css/') || relative.startsWith('assets/');";
+  if (source.includes(next)) return source;
+  if (!source.includes(old)) throw new Error('Static asset allow-list was not found.');
+  return source.replace(old, next);
+});
+edit('desktop/main.cjs', source => {
+  const lock = "const hasSingleInstanceLock = app.requestSingleInstanceLock();\nif (!hasSingleInstanceLock) app.quit();\n";
+  if (!source.includes('requestSingleInstanceLock')) {
+    source = source.replace("app.setAppUserModelId('com.blackstone.finance.manager');", "app.setAppUserModelId('com.blackstone.finance.manager');\n" + lock + "\napp.on('second-instance', () => openDesktopWindow());");
+  }
+  return source;
+});
 edit('package.json', source => {
   const pkg = JSON.parse(source);
   pkg.version = '1.1.1';
