@@ -1,0 +1,10 @@
+'use strict';
+const fs = require('fs');
+const file = 'js/auth.js';
+let source = fs.readFileSync(file, 'utf8');
+const old = "if (out && !out.dataset.bound) { out.dataset.bound = '1'; out.addEventListener('click', function () { logout(); window.location.reload(); }); }";
+const replacement = "if (out && !out.dataset.bound) { out.dataset.bound = '1'; out.addEventListener('click', function () { logout(); refreshChrome(); renderLogin(function () { refreshChrome(); start(); }); }); }";
+if (!source.includes(old)) throw new Error('Expected sign-out handler was not found; refusing to modify the wrong code.');
+source = source.replace(old, replacement);
+fs.writeFileSync(file, source, 'utf8');
+console.log('Fixed sign-out: clears the authenticated session and displays the sign-in screen immediately.');
