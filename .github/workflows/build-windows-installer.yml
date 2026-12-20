@@ -6,6 +6,7 @@ on:
     paths:
       - 'BS-Finance-Manager-SQLite-Source.zip'
       - '.github/workflows/build-windows-installer.yml'
+      - 'patches/**'
 
 permissions:
   contents: write
