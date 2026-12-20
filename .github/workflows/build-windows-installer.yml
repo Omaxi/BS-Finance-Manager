@@ -54,6 +54,7 @@ jobs:
           Copy-Item -LiteralPath 'assets/LOGO_BS_ICO.ico' -Destination (Join-Path $assets 'LOGO_BS_ICO.ico') -Force
           Set-Location $env:APP_ROOT
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-branding.cjs')
+          node (Join-Path $env:GITHUB_WORKSPACE 'patches/fix-signout.cjs')
           Set-Location $env:GITHUB_WORKSPACE
 
 
