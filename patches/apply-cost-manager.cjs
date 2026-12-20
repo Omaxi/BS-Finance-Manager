@@ -31,5 +31,5 @@ write('js/views/documents.js',docs);
 let router=read('js/router.js');
 router=replaceOnce(router,"var active = normalize(item.getAttribute('data-route')) === path;","var navPath=normalize(item.getAttribute('data-route'));\n      var active = navPath === path || (navPath !== '/' && path.indexOf(navPath + '/') === 0);",'sidebar active route matching');
 write('js/router.js',router);
-const pkg=JSON.parse(read('package.json'));pkg.version='1.1.3';write('package.json',JSON.stringify(pkg,null,2)+'\n');
+const pkg=JSON.parse(read('package.json'));pkg.version='1.1.4';write('package.json',JSON.stringify(pkg,null,2)+'\n');
 console.log('Applied Cost Manager, dedicated Labor Management navigation, approved-budget validation, and project cost report updates.');
