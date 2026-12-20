@@ -1,4 +1,5 @@
 name: Build Windows Desktop Installer
+# Release 1.1.5 includes the supplier dropdown and per-contact monthly document numbering.
 
 on:
   workflow_dispatch:
