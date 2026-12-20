@@ -1,5 +1,5 @@
 name: Build Windows Desktop Installer
-# Release 1.1.12 adds colored Profit & Loss subtotal bands and icon-only header actions.
+# Release 1.1.13 applies the selected BS-Finance logo and .bsfm backup file icon.
 
 on:
   workflow_dispatch:
@@ -54,12 +54,13 @@ jobs:
           Copy-Item -LiteralPath 'assets/LOGO_BS_PNG.png' -Destination (Join-Path $assets 'LOGO_BS_PNG.png') -Force
           Copy-Item -LiteralPath 'assets/LOGO_BS_ICO.ico' -Destination (Join-Path $assets 'LOGO_BS_ICO.ico') -Force
           Set-Location $env:APP_ROOT
-          python -m pip install --quiet Pillow
+          python -m pip install --quiet Pillow cairosvg
           python -c "from PIL import Image,ImageOps; src=Image.open('assets/LOGO_BS_ICO.ico').convert('RGBA'); canvas=Image.new('RGBA',(256,256),(0,0,0,0)); thumb=ImageOps.contain(src,(224,224),method=Image.Resampling.LANCZOS); canvas.alpha_composite(thumb,((256-thumb.width)//2,(256-thumb.height)//2)); canvas.save('assets/LOGO_BS_PNG.png',format='PNG'); canvas.save('assets/LOGO_BS_ICO.ico',format='ICO',sizes=[(256,256)]); check=Image.open('assets/LOGO_BS_ICO.ico'); print('Generated ICO sizes:',sorted(check.ico.sizes())); assert (256,256) in check.ico.sizes(), 'Generated ICO does not contain a 256x256 frame'"
           if ($LASTEXITCODE -ne 0) { throw 'Could not generate a valid 256x256 Windows icon from the supplied logo.' }
           Write-Host 'Generated and verified a 256x256 Windows icon from the supplied Black Stone logo.'
           Set-Location $env:APP_ROOT
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-branding.cjs')
+          node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-logo-one.cjs')
           python -c "from PIL import Image; im=Image.open('desktop/LOGO_BS_ICO.ico'); sizes=im.ico.sizes(); print('Packaged ICO frames:',sorted(sizes)); assert (256,256) in sizes, 'Packaged Windows ICO is missing its 256x256 frame'"
           if ($LASTEXITCODE -ne 0) { throw 'Packaged Windows icon failed the 256x256 validation.' }
           if (!(Test-Path 'desktop/tray.png')) { throw 'Tray logo missing from packaged desktop files.' }
@@ -96,7 +97,8 @@ jobs:
           Write-Host '--- Electron entry files ---'
           Get-ChildItem -Recurse -File -Include *main*.js,*main*.cjs,*preload*.js,*preload*.cjs | Select-Object -ExpandProperty FullName
           $pkg = Get-Content (Join-Path $env:APP_ROOT 'package.json') -Raw | ConvertFrom-Json
-          if ($pkg.version -ne '1.1.12') { throw 'Unexpected application version.' }
+          if ($pkg.version -ne '1.1.13') { throw 'Unexpected application version.' }
+          if (!($pkg.build.fileAssociations | Where-Object { $_.ext -eq 'bsfm' -and $_.icon -eq 'assets/LOGO_BS_ICO.ico' })) { throw 'Encrypted backup file icon association is not configured.' }
           if ($pkg.build.win.icon -ne 'desktop/LOGO_BS_ICO.ico') { throw 'Windows installer icon is not configured.' }
           foreach ($asset in @('desktop/tray.png','desktop/LOGO_BS_ICO.ico','assets/LOGO_BS_PNG.png')) { if (!(Test-Path (Join-Path $env:APP_ROOT $asset))) { throw "Required brand asset missing: $asset" } }
           Write-Host 'Verified logo files and Windows installer icon before packaging.'
@@ -126,7 +128,7 @@ jobs:
       - name: Publish direct Windows installer download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.12
-          name: BS Finance Manager 1.1.12
+          tag_name: v1.1.13
+          name: BS Finance Manager 1.1.13
           files: ${{ env.APP_ROOT }}/release/*.exe
           generate_release_notes: true
