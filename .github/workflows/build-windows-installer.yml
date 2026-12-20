@@ -74,6 +74,11 @@ jobs:
           Get-ChildItem -Recurse -File -Include *.css | Select-Object -ExpandProperty FullName
           Write-Host '--- Electron entry files ---'
           Get-ChildItem -Recurse -File -Include *main*.js,*main*.cjs,*preload*.js,*preload*.cjs | Select-Object -ExpandProperty FullName
+          $pkg = Get-Content (Join-Path $env:APP_ROOT 'package.json') -Raw | ConvertFrom-Json
+          if ($pkg.version -ne '1.1.1') { throw 'Unexpected application version.' }
+          if ($pkg.build.win.icon -ne 'desktop/LOGO_BS_ICO.ico') { throw 'Windows installer icon is not configured.' }
+          foreach ($asset in @('desktop/tray.png','desktop/LOGO_BS_ICO.ico','assets/LOGO_BS_PNG.png')) { if (!(Test-Path (Join-Path $env:APP_ROOT $asset))) { throw "Required brand asset missing: $asset" } }
+          Write-Host 'Verified logo files and Windows installer icon before packaging.'
 
       - name: Upload extracted source for repair inspection
         uses: actions/upload-artifact@v4
@@ -100,7 +105,7 @@ jobs:
       - name: Publish direct Windows installer download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          name: BS Finance Manager 1.1.0
+          tag_name: v1.1.1
+          name: BS Finance Manager 1.1.1
           files: ${{ env.APP_ROOT }}/release/*.exe
           generate_release_notes: true
