@@ -66,6 +66,8 @@ jobs:
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/fix-signout.cjs')
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/add-password-recovery.cjs')
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-cost-manager.cjs')
+          if (!(Select-String -Path 'js/auth.js' -Pattern 'Forgot password\\?' -Quiet)) { throw 'Forgot password control is missing from the sign-in screen.' }
+          Write-Host 'Verified Forgot password control is present in the packaged sign-in source.'
           Set-Location $env:GITHUB_WORKSPACE
 
 
@@ -86,7 +88,7 @@ jobs:
           Write-Host '--- Electron entry files ---'
           Get-ChildItem -Recurse -File -Include *main*.js,*main*.cjs,*preload*.js,*preload*.cjs | Select-Object -ExpandProperty FullName
           $pkg = Get-Content (Join-Path $env:APP_ROOT 'package.json') -Raw | ConvertFrom-Json
-          if ($pkg.version -ne '1.1.3') { throw 'Unexpected application version.' }
+          if ($pkg.version -ne '1.1.4') { throw 'Unexpected application version.' }
           if ($pkg.build.win.icon -ne 'desktop/LOGO_BS_ICO.ico') { throw 'Windows installer icon is not configured.' }
           foreach ($asset in @('desktop/tray.png','desktop/LOGO_BS_ICO.ico','assets/LOGO_BS_PNG.png')) { if (!(Test-Path (Join-Path $env:APP_ROOT $asset))) { throw "Required brand asset missing: $asset" } }
           Write-Host 'Verified logo files and Windows installer icon before packaging.'
@@ -116,7 +118,7 @@ jobs:
       - name: Publish direct Windows installer download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.3
-          name: BS Finance Manager 1.1.3
+          tag_name: v1.1.4
+          name: BS Finance Manager 1.1.4
           files: ${{ env.APP_ROOT }}/release/*.exe
           generate_release_notes: true
