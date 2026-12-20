@@ -54,7 +54,7 @@ jobs:
           Copy-Item -LiteralPath 'assets/LOGO_BS_ICO.ico' -Destination (Join-Path $assets 'LOGO_BS_ICO.ico') -Force
           Set-Location $env:APP_ROOT
           python -m pip install --quiet Pillow
-          python -c "from PIL import Image; im=Image.open('assets/LOGO_BS_PNG.png').convert('RGBA'); im.save('assets/LOGO_BS_ICO.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
+          python -c "from PIL import Image; im=Image.open('assets/LOGO_BS_PNG.png').convert('RGBA'); im.save('assets/LOGO_BS_ICO.ico', format='ICO', sizes=[(256,256)])"
           Write-Host 'Generated a multi-resolution 256px Windows icon from the supplied Black Stone logo.'
           Set-Location $env:APP_ROOT
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-branding.cjs')
