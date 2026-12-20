@@ -57,5 +57,5 @@ edit('css/styles.css',s=>s+`
 `);
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
 pkg.version='1.1.11';
-fs.writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\\n','utf8');
+fs.writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\n','utf8');
 console.log('Applied Profit & Loss subtotal colors and icon-only topbar actions; version 1.1.11.');
