@@ -30,7 +30,7 @@ const loginAnchor = "    [email.group, pw.group, msg, btn].forEach(function (x) 
 if (!source.includes(loginAnchor)) throw new Error('Sign-in form insertion point not found.');
 const forgotUI = [
 "    [email.group, pw.group, msg, btn].forEach(function (x) { form.appendChild(x); });",
-"    var forgot = U.createEl('button', { className: 'table-action-link', type: 'button', style: 'margin-top:12px;padding:4px 0', text: 'Forgot password?' });",
+"    var forgot = U.createEl('button', { className: 'table-action-link', type: 'button', style: 'display:block;width:100%;text-align:center;margin-top:4px;padding:9px 0;color:var(--color-accent);font-size:13px;text-decoration:underline;cursor:pointer;background:transparent;border:0', text: 'Forgot password?' });",
 "    forgot.addEventListener('click', function () { openPasswordRecovery(); });",
 "    form.appendChild(forgot);",
 ""
