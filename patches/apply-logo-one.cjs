@@ -9,16 +9,15 @@ const desktop = path.join(root, 'desktop');
 fs.mkdirSync(appAssets, { recursive: true });
 fs.mkdirSync(desktop, { recursive: true });
 const fullSvg = path.join(repoAssets, 'BS-Finance-Manager-Logo.svg');
-const markSvg = path.join(repoAssets, 'BS-Finance-Manager-Mark.svg');
-if (!fs.existsSync(fullSvg) || !fs.existsSync(markSvg)) throw new Error('Selected BS-Finance logo SVG files are missing from repository assets.');
-const fullPng = path.join(appAssets, 'BS-Finance-Manager-Logo.png');
+const markB64 = path.join(repoAssets, 'BS-Finance-Manager-Mark.png.b64');
+if (!fs.existsSync(fullSvg) || !fs.existsSync(markB64)) throw new Error('Selected BS-Finance logo source assets are missing from repository assets.');
+const fullLogo = path.join(appAssets, 'BS-Finance-Manager-Logo.svg');
 const markPng = path.join(appAssets, 'LOGO_BS_PNG.png');
 const ico = path.join(appAssets, 'LOGO_BS_ICO.ico');
+fs.copyFileSync(fullSvg, fullLogo);
+fs.writeFileSync(markPng, fs.readFileSync(markB64, 'utf8').trim(), 'base64');
 execFileSync('python', ['-c', [
-  'import cairosvg',
   'from PIL import Image',
-  'cairosvg.svg2png(url=r"' + fullSvg + '", write_to=r"' + fullPng + '", output_width=600, output_height=705)',
-  'cairosvg.svg2png(url=r"' + markSvg + '", write_to=r"' + markPng + '", output_width=512, output_height=512)',
   'im=Image.open(r"' + markPng + '").convert("RGBA")',
   'im.save(r"' + ico + '", format="ICO", sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])',
   'assert (256,256) in Image.open(r"' + ico + '").ico.sizes(), "ICO is missing 256x256 frame"',
@@ -33,7 +32,7 @@ function edit(file, transform) {
 }
 edit('js/auth.js', source => {
   const marker = "    var card = U.createEl('section', { className: 'company-chooser auth-card' });\n";
-  const logo = "    card.appendChild(U.createEl('img', { className: 'auth-brand-logo', src: 'assets/BS-Finance-Manager-Logo.png', alt: 'BS-Finance Manager' }));\n";
+  const logo = "    card.appendChild(U.createEl('img', { className: 'auth-brand-logo', src: 'assets/BS-Finance-Manager-Logo.svg', alt: 'BS-Finance Manager' }));\n";
   if (source.includes('auth-brand-logo')) return source;
   if (!source.includes(marker)) throw new Error('Sign-in card insertion point not found.');
   return source.replace(marker, marker + logo);
