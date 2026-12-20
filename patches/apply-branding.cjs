@@ -50,7 +50,7 @@ edit('package.json', source => {
   const pkg = JSON.parse(source);
   pkg.build = pkg.build || {};
   pkg.build.win = pkg.build.win || {};
-  pkg.build.win.icon = 'assets/LOGO_BS_ICO.ico';
+  // Keep the custom runtime icon, but do not pass the supplied 64px ICO to electron-builder (it requires at least 256px).
   pkg.build.files = pkg.build.files || [];
   if (!pkg.build.files.includes('assets/**/*')) pkg.build.files.push('assets/**/*');
   return JSON.stringify(pkg, null, 2);
