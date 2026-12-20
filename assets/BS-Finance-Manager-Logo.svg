@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="470" viewBox="0 0 400 470">
+  <defs>
+    <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16a8f4"/><stop offset="0.42" stop-color="#075da8"/><stop offset="1" stop-color="#061b43"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#48caff"/><stop offset="0.45" stop-color="#0878c7"/><stop offset="1" stop-color="#031b46"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#49caff" stop-opacity=".55"/><stop offset="1" stop-color="#1c8de0" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path d="M104 12 H296 Q339 12 348 54 L315 242 Q307 279 267 279 H133 Q93 279 85 242 L52 54 Q61 12 104 12Z" fill="url(#edge)"/>
+  <path d="M108 22 H292 Q328 22 336 58 L305 235 Q298 267 265 267 H135 Q102 267 95 235 L64 58 Q72 22 108 22Z" fill="url(#badge)" stroke="#0a4d8e" stroke-width="4"/>
+  <path d="M108 22 H292 Q328 22 336 58 L200 146 L64 58 Q72 22 108 22Z" fill="url(#shine)"/>
+  <text x="200" y="207" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="155" font-weight="800" letter-spacing="-9">BS</text>
+  <text x="200" y="352" text-anchor="middle" fill="#082b5b" font-family="Arial, Helvetica, sans-serif" font-size="47" font-weight="750" letter-spacing="-1.5">BS-Finance</text>
+  <text x="200" y="409" text-anchor="middle" fill="#465a73" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="400">Manager</text>
+</svg>
