@@ -64,7 +64,7 @@ edit('desktop/main.cjs', source => {
 });
 edit('package.json', source => {
   const pkg = JSON.parse(source);
-  pkg.version = '1.1.1';
+  pkg.version = '1.1.2';
   pkg.build = pkg.build || {};
   pkg.build.win = pkg.build.win || {};
   pkg.build.win.icon = 'desktop/LOGO_BS_ICO.ico';
