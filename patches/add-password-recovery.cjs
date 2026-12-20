@@ -30,7 +30,8 @@ const loginAnchor = "    [email.group, pw.group, msg, btn].forEach(function (x) 
 if (!source.includes(loginAnchor)) throw new Error('Sign-in form insertion point not found.');
 const forgotUI = [
 "    [email.group, pw.group, msg, btn].forEach(function (x) { form.appendChild(x); });",
-"    var forgot = U.createEl('button', { className: 'table-action-link', type: 'button', style: 'display:block;width:100%;text-align:center;margin-top:4px;padding:9px 0;color:var(--color-accent);font-size:13px;text-decoration:underline;cursor:pointer;background:transparent;border:0', text: 'Forgot password?' });",
+"    var forgot = U.createEl('button', { className: 'button button-secondary auth-forgot-button', type: 'button', text: 'Forgot password?' });",
+"    forgot.style.cssText = 'display:flex!important;width:100%;min-height:38px;align-items:center;justify-content:center;margin-top:0;visibility:visible!important;opacity:1!important;position:relative;z-index:2';",
 "    forgot.addEventListener('click', function () { openPasswordRecovery(); });",
 "    form.appendChild(forgot);",
 ""
@@ -61,4 +62,4 @@ const exportAnchor = "verifyMaster: verifyMaster, setupFirst: setupFirst, addUse
 if (!source.includes(exportAnchor)) throw new Error('Auth API export anchor not found.');
 source = source.replace(exportAnchor, "verifyMaster: verifyMaster, setupFirst: setupFirst, addUser: addUser, removeUser: removeUser, resetUserPassword: resetUserPassword,");
 fs.writeFileSync(file, source, 'utf8');
-console.log('Added secure administrator-authorised password recovery UI and API.');
+if (!source.includes("text: 'Forgot password?'")) throw new Error('Visible password recovery control was not inserted.');\nfs.writeFileSync(file, source, 'utf8');\nconsole.log('Added and verified visible secure administrator-authorised password recovery UI and API.');
