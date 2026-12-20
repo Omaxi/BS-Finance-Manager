@@ -54,11 +54,13 @@ jobs:
           Copy-Item -LiteralPath 'assets/LOGO_BS_ICO.ico' -Destination (Join-Path $assets 'LOGO_BS_ICO.ico') -Force
           Set-Location $env:APP_ROOT
           python -m pip install --quiet Pillow
-          python -c "from PIL import Image; im=Image.open('assets/LOGO_BS_PNG.png').convert('RGBA'); im.save('assets/LOGO_BS_ICO.ico', format='ICO', sizes=[(256,256)])"
-          Write-Host 'Generated a multi-resolution 256px Windows icon from the supplied Black Stone logo.'
+          python -c "from PIL import Image,ImageOps; src=Image.open('assets/LOGO_BS_PNG.png').convert('RGBA'); canvas=Image.new('RGBA',(256,256),(0,0,0,0)); thumb=ImageOps.contain(src,(224,224),method=Image.Resampling.LANCZOS); canvas.alpha_composite(thumb,((256-thumb.width)//2,(256-thumb.height)//2)); canvas.save('assets/LOGO_BS_ICO.ico',format='ICO',sizes=[(256,256)]); check=Image.open('assets/LOGO_BS_ICO.ico'); print('Generated ICO sizes:',sorted(check.ico.sizes())); assert (256,256) in check.ico.sizes(), 'Generated ICO does not contain a 256x256 frame'"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not generate a valid 256x256 Windows icon from the supplied logo.' }
+          Write-Host 'Generated and verified a 256x256 Windows icon from the supplied Black Stone logo.'
           Set-Location $env:APP_ROOT
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-branding.cjs')
-          python -c "from PIL import Image; im=Image.open('desktop/LOGO_BS_ICO.ico'); print('Packaged ICO size:', im.size); assert im.size[0] >= 256 and im.size[1] >= 256, 'Packaged Windows ICO is smaller than 256x256'"
+          python -c "from PIL import Image; im=Image.open('desktop/LOGO_BS_ICO.ico'); sizes=im.ico.sizes(); print('Packaged ICO frames:',sorted(sizes)); assert (256,256) in sizes, 'Packaged Windows ICO is missing its 256x256 frame'"
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged Windows icon failed the 256x256 validation.' }
           if (!(Test-Path 'desktop/tray.png')) { throw 'Tray logo missing from packaged desktop files.' }
           if (!(Select-String -Path 'desktop/local-service.cjs' -Pattern "relative.startsWith\('assets/'\)" -Quiet)) { throw 'Static server does not allow the logo assets.' }
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/fix-signout.cjs')
