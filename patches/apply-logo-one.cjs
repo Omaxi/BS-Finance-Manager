@@ -18,7 +18,8 @@ fs.copyFileSync(fullSvg, fullLogo);
 fs.writeFileSync(markPng, fs.readFileSync(markB64, 'utf8').trim(), 'base64');
 execFileSync('python', ['-c', [
   'from PIL import Image',
-  'im=Image.open(r"' + markPng + '").convert("RGBA")',
+  'im=Image.open(r"' + markPng + '").convert("RGBA").resize((256,256), Image.Resampling.LANCZOS)',
+  'im.save(r"' + markPng + '", format="PNG")',
   'im.save(r"' + ico + '", format="ICO", sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])',
   'assert (256,256) in Image.open(r"' + ico + '").ico.sizes(), "ICO is missing 256x256 frame"',
 ].join(';')], { stdio: 'inherit' });
