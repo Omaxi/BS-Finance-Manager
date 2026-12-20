@@ -16,6 +16,11 @@ edit('index.html',s=>{
  ];
  for(const [a,b] of replacements){if(!s.includes(a))throw new Error('Topbar action not found: '+a);s=s.replace(a,b);}
  s=s.replace('<span>Save backup</span>','').replace('<span>Switch company</span>','').replace('<span>Sign out</span>','');
+ // Ensure the theme control joins the same icon-only header action group.
+ s=s.replace(/<button\\b(?=[^>]*(?:id|class|title|aria-label)=["'][^"']*(?:theme|dark|light)[^"']*["'])[^>]*>/gi, tag => {
+   if(/class=["'][^"']*topbar-action/.test(tag)) return tag;
+   return tag.replace(/class=["']([^"']*)["']/, 'class="$1 topbar-action"').replace(/^(<button\\b)(?![^>]*class=)/i, '$1 class="topbar-action"');
+ });
  return s;
 });
 
@@ -37,22 +42,89 @@ edit('css/styles.css',s=>s+`
 }
 .profit-loss-revenue-total strong{color:#187447!important;}
 
-/* Header actions use clean icon-only controls at every desktop width. */
-.topbar-action{
+/* Header actions: one consistent, borderless icon-button treatment. */
+.topbar-action,
+#save-backup,
+#company-switch,
+#logout-button,
+#theme-toggle,
+#theme-switch,
+#toggle-theme,
+.theme-toggle,
+button[id*="theme" i],
+button[aria-label*="theme" i],
+button[title*="theme" i]{
+  box-sizing:border-box!important;
   width:42px!important;
   min-width:42px!important;
-  height:40px;
-  min-height:40px!important;
+  max-width:42px!important;
+  height:42px!important;
+  min-height:42px!important;
+  max-height:42px!important;
   padding:0!important;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
+  margin:0!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
   gap:0!important;
+  color:var(--text-secondary, #64748b)!important;
+  background:transparent!important;
+  border:0!important;
+  outline:0;
+  box-shadow:none!important;
+  border-radius:8px!important;
+  font:inherit!important;
 }
-.topbar-action span{display:none!important;}
-.topbar-action svg{width:19px;height:19px;}
+.topbar-action:hover,
+#save-backup:hover,
+#company-switch:hover,
+#logout-button:hover,
+#theme-toggle:hover,
+#theme-switch:hover,
+#toggle-theme:hover,
+.theme-toggle:hover,
+button[id*="theme" i]:hover,
+button[aria-label*="theme" i]:hover,
+button[title*="theme" i]:hover{
+  color:var(--text-primary, #334155)!important;
+  background:var(--surface-hover, rgba(100,116,139,.09))!important;
+}
+.topbar-action svg,
+#save-backup svg,
+#company-switch svg,
+#logout-button svg,
+#theme-toggle svg,
+#theme-switch svg,
+#toggle-theme svg,
+.theme-toggle svg,
+button[id*="theme" i] svg,
+button[aria-label*="theme" i] svg,
+button[title*="theme" i] svg{
+  width:20px!important;
+  height:20px!important;
+  flex:0 0 20px!important;
+  color:inherit!important;
+  stroke:currentColor!important;
+}
+.topbar-action span,
+#save-backup span,
+#company-switch span,
+#logout-button span{display:none!important;}
 @media(max-width:520px){
-  .topbar-action{width:36px!important;min-width:36px!important;height:36px;min-height:36px!important;}
+  .topbar-action,
+  #save-backup,
+  #company-switch,
+  #logout-button,
+  #theme-toggle,
+  #theme-switch,
+  #toggle-theme,
+  .theme-toggle,
+  button[id*="theme" i],
+  button[aria-label*="theme" i],
+  button[title*="theme" i]{
+    width:38px!important;min-width:38px!important;max-width:38px!important;
+    height:38px!important;min-height:38px!important;max-height:38px!important;
+  }
 }
 `);
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
