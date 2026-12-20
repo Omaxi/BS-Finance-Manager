@@ -11,7 +11,7 @@ const bills='<a class="nav-item" href="#/bills" data-route="/bills"><span class=
 if(!html.includes('data-route="/cost-manager"'))html=replaceOnce(html,bills,bills+'\n          <a class="nav-item" href="#/cost-manager" data-route="/cost-manager"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 7h8M8 11h8M8 15h4"/><path d="M16 17h.01"/></svg></span><span>Cost Manager</span></a>','Supplier Bills sidebar item');
 if(!html.includes('js/views/cost-manager.js'))html=replaceOnce(html,'  <script src="js/views/labor.js"></script>','  <script src="js/views/labor.js"></script>\n  <script src="js/views/cost-manager.js"></script>','view script list');
 write('index.html',html);
-write('js/views/cost-manager.js',read(path.join('patches','cost-manager.js')));
+write('js/views/cost-manager.js',fs.readFileSync(path.join(process.env.GITHUB_WORKSPACE||root,'patches','cost-manager.js'),'utf8'));
 write('js/views/employees.js',"(function(){'use strict';window.App.Router.register('/employees',function(container){window.App.RecordsView.render(container,'employees','Employee','Employees');});}());\n");
 let projects=read('js/views/projects.js');
 projects=replaceOnce(projects,"var budget=field('Approved budget (DJF)','number',p&&p.budget!=null?p.budget:0,'0');","var budget=field('Approved project budget (DJF)','number',p&&p.budget!=null?p.budget:'','Enter the approved budget',true);budget.min='0.01';budget.step='1';add('p','field-help','Enter the approved budget when creating the project. Cost Manager uses 1% of this amount as the expense threshold.',form);",'project budget field');
