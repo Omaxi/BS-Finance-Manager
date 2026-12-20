@@ -57,6 +57,6 @@ edit('package.json', source => {
   pkg.build.files = pkg.build.files || [];
   if (!pkg.build.files.includes('assets/**/*')) pkg.build.files.push('assets/**/*');
   if (!pkg.build.files.includes('desktop/**/*')) pkg.build.files.push('desktop/**/*');
-  return JSON.stringify(pkg, null, 2) + '\\n';
+  return JSON.stringify(pkg, null, 2);
 });
 console.log('Applied verified Black Stone branding, bundled runtime icons, installer icon and startup diagnostics.');
