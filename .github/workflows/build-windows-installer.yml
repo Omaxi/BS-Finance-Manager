@@ -52,11 +52,15 @@ jobs:
           New-Item -ItemType Directory -Force -Path $assets | Out-Null
           Copy-Item -LiteralPath 'assets/LOGO_BS_PNG.png' -Destination (Join-Path $assets 'LOGO_BS_PNG.png') -Force
           Copy-Item -LiteralPath 'assets/LOGO_BS_ICO.ico' -Destination (Join-Path $assets 'LOGO_BS_ICO.ico') -Force
+          Set-Location $env:APP_ROOT
           python -m pip install --quiet Pillow
           python -c "from PIL import Image; im=Image.open('assets/LOGO_BS_PNG.png').convert('RGBA'); im.save('assets/LOGO_BS_ICO.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
           Write-Host 'Generated a multi-resolution 256px Windows icon from the supplied Black Stone logo.'
           Set-Location $env:APP_ROOT
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/apply-branding.cjs')
+          python -c "from PIL import Image; im=Image.open('desktop/LOGO_BS_ICO.ico'); print('Packaged ICO size:', im.size); assert im.size[0] >= 256 and im.size[1] >= 256, 'Packaged Windows ICO is smaller than 256x256'"
+          if (!(Test-Path 'desktop/tray.png')) { throw 'Tray logo missing from packaged desktop files.' }
+          if (!(Select-String -Path 'desktop/local-service.cjs' -Pattern "relative.startsWith\('assets/'\)" -Quiet)) { throw 'Static server does not allow the logo assets.' }
           node (Join-Path $env:GITHUB_WORKSPACE 'patches/fix-signout.cjs')
           Set-Location $env:GITHUB_WORKSPACE
 
