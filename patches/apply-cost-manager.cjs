@@ -22,6 +22,12 @@ projects=replaceOnce(projects,"addSection('Materials',materialRows.map(function(
 projects=projects.replace('Materials are calculated from supplier bill line items categorized as Materiel and linked to this project. Labor is calculated from labor records assigned to this project. Unlinked records and other supplier bill cost buckets are excluded.','Supplier and project expenses are calculated from linked supplier bills, including expenses entered through Cost Manager. Labor is calculated from labor records assigned to this project.');
 projects=projects.replace("bucket:it.costBucket||'Materiel'","bucket:it.expenseType||it.costBucket||'Materiel'");
 write('js/views/projects.js',projects);
+let docs=read('js/views/documents.js');
+docs=replaceOnce(docs,"costBucket:it.costBucket||'Materiel',quantity:quantity,unitPrice:unit,taxRate:it.taxRate==null?(it.tax_rate==null?0:it.tax_rate):it.taxRate","costBucket:it.costBucket||'Materiel',expenseType:it.expenseType||'',quantity:quantity,unitPrice:unit,taxRate:it.taxRate==null?(it.tax_rate==null?0:it.tax_rate):it.taxRate",'preserve Cost Manager category when editing supplier bills');
+docs=replaceOnce(docs,"lineRows.push({row:tr,account:account,desc:desc,bucket:bucket,qty:qty,price:price,tax:tax,amount:amountCell})","lineRows.push({row:tr,account:account,desc:desc,bucket:bucket,qty:qty,price:price,tax:tax,amount:amountCell,expenseType:initial&&initial.expenseType||''})",'preserve expense type in supplier bill line editor');
+docs=replaceOnce(docs,"lineDetails.push({accountId:contra.id,description:row.desc.value.trim(),costBucket:row.bucket.value,quantity:q,unitPrice:price,taxRate:rate,amount:gross,netAmount:net,taxAmount:taxPart})","lineDetails.push({accountId:contra.id,description:row.desc.value.trim(),costBucket:row.bucket.value,expenseType:row.expenseType||undefined,quantity:q,unitPrice:price,taxRate:rate,amount:gross,netAmount:net,taxAmount:taxPart})",'preserve expense type on supplier bill save');
+docs=docs.replace("createdAt:existing?existing.createdAt:new Date().toISOString()};","createdAt:existing?existing.createdAt:new Date().toISOString(),sourceType:existing&&existing.sourceType||undefined};");
+write('js/views/documents.js',docs);
 let router=read('js/router.js');
 router=replaceOnce(router,"var active = normalize(item.getAttribute('data-route')) === path;","var navPath=normalize(item.getAttribute('data-route'));\n      var active = navPath === path || (navPath !== '/' && path.indexOf(navPath + '/') === 0);",'sidebar active route matching');
 write('js/router.js',router);
